@@ -16,7 +16,7 @@ its result; do not delegate implementation to another builder or hand results to
 a planner merely for display.
 
 Load the relevant workflow skill for repeatable work. Use `find-docs` for current
-API behavior, `git-workflow` for staging/commits, and `nix-check` for Nix changes.
+API behavior, `git-workflow` for staging and commits.
 Respect existing pnpm and project test conventions. Request clarification only
 when missing information changes the outcome; continue routine reversible work
 that is already within the request.

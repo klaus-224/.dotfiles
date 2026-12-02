@@ -3,8 +3,9 @@
 An island-style bar modelled on
 [garamnohhh/sketchybar-island](https://github.com/garamnohhh/sketchybar-island),
 in the Vague palette. Lua (SbarLua) draws the UI; the Rust helper
-[`sbar-helper`](../sketchybar-helper) supplies the data. Home Manager links
-this directory to `~/.config/sketchybar`; `sketchybarrc` loads `init.lua`.
+[`sbar-helper`](../sketchybar-helper) supplies the data. The config linker
+installs this directory at `~/.config/sketchybar`. The `sketchybarrc` entry point
+loads `init.lua`.
 
 ```text
 [  1 2 3 4 5 app ] [ ▮▮▮ spotify title  󰒮 󰐊 󰒭 | 󰕾 ▮▮▮▯▯ ]      (pilo) (cat) [󰒱 3 󰊻 1 · agent ✳ 81% ▣ 1.2M · mem 69% 48G · bat ▮▮▮▮▯ · wifi home · 04-11 17:30]
@@ -36,15 +37,16 @@ this directory to `~/.config/sketchybar`; `sketchybarrc` loads `init.lua`.
 ## Install
 
 ```sh
-just install-sketchybar-helper   # builds the helper into an app bundle
+mise run install-sketchybar-helper
 ```
 
 The helper lives in
 `~/.local/share/sketchybar-helper/SketchyBarHelper.app` (linked as
 `~/.local/bin/sbar-helper`). macOS grants Location and Calendar access to that
 bundle. Rebuilding changes its ad-hoc signature, so macOS may ask again.
+Run `sketchybar --reload` after rebuilding the helper for a running bar.
 
-Font: Hack Nerd Font (`nerd-fonts.hack` in `nix/darwin/default.nix`). Text
+Bootstrap installs Hack Nerd Font and builds SbarLua. Text
 fitting assumes a monospace font; if you change it, set `font.char_width` to
 its advance. SbarLua must be built at
 `~/.local/share/sketchybar_lua/sketchybar.so` ([instructions][sbarlua]).
@@ -136,7 +138,7 @@ All local except the Slack status, which calls the Slack Web API.
 ## Checks
 
 ```sh
-just check-sketchybar
+mise run check-sketchybar
 ```
 
 This runs `cargo fmt`, `clippy` and the Rust tests, `luac -p` on every Lua
