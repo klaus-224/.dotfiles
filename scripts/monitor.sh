@@ -3,15 +3,16 @@ set -euo pipefail
 
 session="monitor"
 
-# monitor doesnt, create new session with layout. start btm in one, abtop in the other
+# Create the monitor session with an optional agent pane.
 if ! tmux has-session -t "=$session" 2>/dev/null; then
     tmux new-session -d \
         -s "$session" \
         -c "$HOME" \
         -n btm 'btm'
 
-    # Split horizontally and start a server
-    tmux split-window -h -t "$session:btm" 'abtop'
+    if command -v abtop >/dev/null; then
+        tmux split-window -h -t "$session:btm" 'abtop'
+    fi
 fi
 
 if [[ -n "${TMUX:-}" ]]; then

@@ -37,7 +37,6 @@ vim.lsp.enable({
   'tsc',
   'yamlls',
   'tombi',
-  'nixd',
   'rust_analyzer',
   -- 'tailwindcss',
   -- 'prismals',

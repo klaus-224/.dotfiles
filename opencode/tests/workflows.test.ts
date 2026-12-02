@@ -160,7 +160,7 @@ function effect(rules: Rule[], action: string, resource: string) {
     const installedSkills = readdirSync(join(directory, "shared-skills"));
     for (const excluded of ["jira-ticket", "jira-bug", "playwright", "playwright-cli", "manual-test-plan", "manual-testing", "test-planning"])
       assert.equal(installedSkills.includes(excluded), false);
-    for (const shared of ["writing", "implementation-plan", "pr-review", "git-workflow", "nix-check"])
+    for (const shared of ["writing", "implementation-plan", "pr-review", "git-workflow"])
       assert.equal(installedSkills.includes(shared), true);
     assert.ok(config.plugins.includes("./plugins/pr-context"));
   });

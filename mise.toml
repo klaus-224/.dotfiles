@@ -1,12 +1,33 @@
-[plugins]
-nix = "https://github.com/jbadeau/mise-nix.git"
+[tasks.link-configs]
+description = "Link application and shell configs into the current home"
+run = "scripts/link-configs.sh"
 
-[tools]
-node = "latest"
-pnpm = "latest"
-lua-language-server = "latest"
-rust = "latest"
-oxfmt = "latest"
-"nix:nixd" = "latest"
-"npm:ctx7" = "latest"
-"github:microsoft/typescript" = "latest"
+[tasks.macos-settings]
+description = "Apply the personal macOS preferences"
+run = "scripts/macos-settings.sh"
+
+[tasks.install-scripts]
+description = "Build and install the Rust helpers"
+run = '''
+test ! -L "$HOME/.local/bin" || { echo "Back up the ~/.local/bin symlink and restore a local bin directory before continuing." >&2; exit 1; }
+cargo install --locked --path scripts --root "$HOME/.local"
+'''
+
+[tasks.install-sketchybar-helper]
+description = "Install the signed SketchyBar helper app"
+run = "scripts/install-sketchybar-helper.sh"
+
+[tasks.check-scripts]
+description = "Check formatting, lint and test the Rust helpers"
+dir = "scripts"
+run = ["cargo fmt --check", "cargo clippy --all-targets -- -D warnings", "cargo test"]
+
+[tasks.check-sketchybar]
+description = "Check the SketchyBar helper and Lua configuration"
+run = [
+    "cargo fmt --manifest-path sketchybar-helper/Cargo.toml --check",
+    "cargo clippy --manifest-path sketchybar-helper/Cargo.toml --all-targets -- -D warnings",
+    "cargo test --manifest-path sketchybar-helper/Cargo.toml",
+    'for file in sketchybar/*.lua sketchybar/helpers/*.lua sketchybar/items/*.lua sketchybar/tests/*.lua; do luac -p "$file" || exit; done',
+    "lua sketchybar/tests/layout.lua",
+]

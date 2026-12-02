@@ -3,16 +3,29 @@ MISE_RUSTUP_HOME = "{{env.HOME}}/.local/share/rustup"
 MISE_CARGO_HOME = "{{env.HOME}}/.local/share/cargo"
 
 [tools]
-# cli tools
-"github:backnotprop/plannotator" = "latest"
-"npm:ctx7" = "latest"
-"npm:rea-agents" = "latest"
+# Standalone CLI tools
+aws-cli = "latest"
+bat = "latest"
+bottom = "latest"
+dasel = "latest"
+# The DuckDB 2.x CLI uses a hyphenated tarball on macOS.
+"github:duckdb/duckdb" = { version = "latest", asset_pattern = "duckdb-cli-osx-arm64.tar.gz" }
+eza = "latest"
+fd = "latest"
+fzf = "latest"
+gh = "latest"
+"aqua:dlvhdr/gh-dash" = "latest"
+"github:RivoLink/leaf" = { version = "latest", asset_pattern = "leaf-macos-arm64", format = "raw", rename_exe = "leaf" }
+jq = "latest"
+neovim = "latest"
+ripgrep = "latest"
+starship = "latest"
+tmux = "latest"
+
+# Rust CLI tools
 "cargo:ghgrab" = "latest"
 "cargo:rainfrog" = "latest"
-"cargo:tmuxcc" = "latest"
-"cargo:abtop" = "latest"
 "cargo:mandible" = "latest"
-"cargo:leaf-markdown-viewer" = "latest"
 "cargo-binstall" = "latest"      # prebuilt binaries for cargo: tools
 "cargo:cargo-generate" = "latest"  # new project from a template
 "cargo:cargo-seek" = "latest"      # TUI to search, add and install crates
@@ -27,6 +40,9 @@ pnpm = "12.6.0"
 uv = "0.13.5"
 
 # Language servers and development tools
+lua-language-server = "latest"
+oxfmt = "latest"
+"github:microsoft/typescript" = "latest"
 tombi = "1.5.5"
 "npm:yaml-language-server" = "1.24.0"
 "npm:vscode-langservers-extracted" = "4.10.0"

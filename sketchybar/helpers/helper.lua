@@ -29,7 +29,7 @@ end
 
 function helper.run(args, callback)
   if not path then
-    if callback then callback({ error = "sbar-helper missing: run `just install-sketchybar-helper`" }) end
+    if callback then callback({ error = "sbar-helper missing: run `mise run install-sketchybar-helper`" }) end
     return
   end
   sbar.exec(helper.command(args), function(result)

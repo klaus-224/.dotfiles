@@ -13,19 +13,12 @@ Startup defines the function without silently selecting a profile.
 
 The installed skills, commands, and plugins use curated source directories.
 Jira/PW originals remain retained, and the previous mixed config lives in
-`retained/opencode.jsonc`. Home Manager no longer renders OpenCode placeholders
-or manages its files. Package installation is unchanged.
+`retained/opencode.jsonc`. The profile installer manages the links after you
+install OpenCode separately.
 
-See [activation and verification](../README.md) for one-time Nix activation,
-conflict backup, profile switching, pinned schema and workflow checks, and
+See [activation and verification](../README.md) for conflict backup,
+profile switching, pinned schema and workflow checks, and
 machine-specific account/model verification.
-
-When Nix is available, evaluate both hosts before applying the configuration:
-
-```sh
-nix eval --offline .#darwinConfigurations.klaus-macbook.system.drvPath
-nix eval --offline .#darwinConfigurations.work-macbook.system.drvPath
-```
 
 Keep credentials, OAuth sessions, runtime service files, and private test
 evidence out of Git. Existing sessions retain their selected model; verify

@@ -1,8 +1,8 @@
 # OpenCode v2 configuration
 
-The active layout targets OpenCode 2.0.20. Homebrew still installs the executable;
-application self-updating remains disabled. Zsh owns configuration links and
-profile selection. Home Manager owns neither.
+This optional layout targets OpenCode 2.0.20. Install a compatible OpenCode
+executable separately. Application self-updating is disabled. The
+`opencode-profile` shell function owns config links and profile selection.
 
 | Source under `~/.dotfiles/opencode` | Installed entry | Purpose |
 | --- | --- | --- |
@@ -80,23 +80,14 @@ Do not install separate profile directories.
 
 ## One-time activation
 
-First apply the normal nix-darwin configuration once to release Home Manager's
-old whole-directory link. Choose the command for the machine:
-
-```sh
-sudo darwin-rebuild switch --flake ~/.dotfiles/nix#work-macbook
-# Personal machine: use ~/.dotfiles/nix#klaus-macbook instead.
-```
-
-Open a fresh zsh session after activation, or source the new function explicitly:
+In a fresh zsh session, load the function explicitly if it is unavailable.
 
 ```zsh
 source "${DOTFILES_HOME:-$HOME/.dotfiles}/zsh/.zshrc.d/opencode-profile.zsh"
 ```
 
-Inspect the destination before setup. If the old whole-directory link remains,
-move the link itself to a unique backup name; do not follow it or write inside
-its target:
+Inspect the destination before setup. If it is still a whole-directory link,
+move the link itself to a unique backup name before selecting a profile.
 
 ```zsh
 opencode_destination="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
@@ -112,9 +103,8 @@ opencode service restart
 
 The function refuses to overwrite regular files or directories. If it reports
 an entry conflict, inspect and move that entry to a unique backup outside the
-managed destination, then retry. Preserve application-managed entries. A root
-symlink is always rejected by the function; backup is a deliberate one-time
-operation after Nix activation.
+managed destination, then retry. Preserve application-managed entries and back
+up any root symlink before selecting a profile.
 
 Profile selection persists through the `opencode.jsonc` link. Startup only
 defines the function; it does not choose or change a profile:
@@ -131,9 +121,8 @@ nested links escaping the source (including intermediate hops), dangling links,
 resolution loops, directory cycles, and regular destination conflicts before
 writing. It leaves identical shared links in place, verifies all links after
 installation, and unsets `OPENCODE_CONFIG` and `OPENCODE_CONFIG_CONTENT` in the
-calling shell after success. No obsolete configuration exports were found in
-the repository's startup or mise files. `OPENCODE_SESH_DB` remains unrelated
-session tooling configuration.
+calling shell after success. The baseline shell setup leaves both variables
+unset. `OPENCODE_SESH_DB` is used by session tooling.
 
 ## Repository builder permissions
 

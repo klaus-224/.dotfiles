@@ -13,7 +13,7 @@ cdc() { cd ~/code/"$1"; }
 alias cpdir="cp -r"
 
 # ctx is a compiled helper from scripts/, also available to noninteractive tools.
-alias oc="opencode"
+(( $+commands[opencode] )) && alias oc="opencode"
 alias tkw="tmux killw"
 alias tkp="tmux killp"
 
