@@ -136,6 +136,9 @@ The configuration targets Apple Silicon (`aarch64-darwin`).
 
 - Helpers such as `gbd`, `gwd`, `gmm`, `awv`, and `pjs` are Rust binaries in `scripts/src/bin/`;
   shared process helpers live in `scripts/src/lib.rs`.
+- `gws [query]` picks a worktree of the current repo with fzf and `cd`s into it.
+  The binary only prints the path; the `gws` function in `zsh/.zshrc.d/gws.zsh`
+  does the `cd`, because a child process cannot change the shell's directory.
 - The agent tools `cwt` and `claude-tmux` live in a separate tools repo. They are
   installed into `~/.local/bin`, so tmux and the shell find them on `PATH`.
 - Add a helper by creating `scripts/src/bin/<name>.rs`. Parse arguments with

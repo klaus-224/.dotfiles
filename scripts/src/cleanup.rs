@@ -16,11 +16,13 @@ use serde_json::Value;
 
 use crate::{capture, die, filter, has_command, read, status};
 
+/// One entry of `git worktree list --porcelain`.
 #[derive(Debug, Default, PartialEq)]
-struct Worktree {
-    path: PathBuf,
-    branch: Option<String>,
-    locked: bool,
+pub struct Worktree {
+    pub path: PathBuf,
+    /// Checked-out branch, or `None` for a detached HEAD.
+    pub branch: Option<String>,
+    pub locked: bool,
 }
 
 struct Entry {
@@ -424,7 +426,7 @@ fn display(entry: &Entry, width: usize) -> String {
 }
 
 /// Parse `git worktree list --porcelain`. The main worktree comes first.
-fn parse_worktrees(porcelain: &str) -> Vec<Worktree> {
+pub fn parse_worktrees(porcelain: &str) -> Vec<Worktree> {
     porcelain
         .split("\n\n")
         .filter_map(|block| {
