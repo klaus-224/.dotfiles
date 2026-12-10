@@ -1,0 +1,507 @@
+{
+  "eyebrow": "Writing · A guide for agents",
+  "title": "Make the answer easier to understand.",
+  "summary": "Start with clear prose, and add a diagram when relationships matter. Build an interactive page when the user needs to explore an explanation.",
+  "sections": [
+    {
+      "title": "Choose the format for the question",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The goal is to reduce the reader's effort. A short answer may be enough. A complex decision may need a page that combines prose, a diagram, and evidence."
+        },
+        {
+          "type": "diagram",
+          "caption": "Choose the format that helps the user understand this particular question. More elaborate output is useful only when it adds clarity.",
+          "data": {
+            "type": "flow",
+            "title": "Match the format to the question",
+            "description": "Start with the user's question. Use prose for a brief answer, a diagram for relationships, or an HTML page for exploration. Check whether the result is easy to understand.",
+            "nodes": [
+              {
+                "id": "question",
+                "label": "What does the user need to understand?"
+              },
+              {
+                "id": "prose",
+                "label": "A clear, short answer"
+              },
+              {
+                "id": "diagram",
+                "label": "A labeled diagram"
+              },
+              {
+                "id": "page",
+                "label": "An interactive HTML page"
+              },
+              {
+                "id": "check",
+                "label": "Check the result with the user's question in mind"
+              }
+            ],
+            "edges": [
+              {
+                "from": "question",
+                "to": "prose",
+                "label": "A simple fact"
+              },
+              {
+                "from": "question",
+                "to": "diagram",
+                "label": "A relationship"
+              },
+              {
+                "from": "question",
+                "to": "page",
+                "label": "An exploration"
+              },
+              {
+                "from": "prose",
+                "to": "check",
+                "label": "Read it"
+              },
+              {
+                "from": "diagram",
+                "to": "check",
+                "label": "Trace it"
+              },
+              {
+                "from": "page",
+                "to": "check",
+                "label": "Try it"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Explain one idea at a time",
+      "blocks": [
+        {
+          "type": "steps",
+          "title": "From a result to an explanation",
+          "items": [
+            {
+              "title": "State the answer",
+              "text": "Lead with the conclusion the user needs. Example: use a queue to absorb short bursts of work."
+            },
+            {
+              "title": "Show the mechanism",
+              "text": "A producer adds work to the queue. A worker takes one task when it has capacity. A sequence diagram can show this exchange."
+            },
+            {
+              "title": "Name the limit",
+              "text": "A queue delays work when demand exceeds capacity. It does not create capacity. State the expected load before recommending a queue size."
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "What does relaxed ASD-STE100 mean here?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Use short sentences, stable terms, active verbs, and one main idea at a time. Keep technical precision. This skill borrows writing principles; it does not certify compliance with the standard."
+            },
+            {
+              "type": "p",
+              "text": "Instead of: The implementation leverages asynchronous orchestration. Write: The worker runs several tasks at once."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Make the exchange visible",
+      "blocks": [
+        {
+          "type": "diagram",
+          "caption": "This simplified queue example shows the order of messages. It omits retries and failures so the basic exchange is easy to see.",
+          "data": {
+            "type": "sequence",
+            "title": "A producer, queue, and worker",
+            "description": "The producer submits a task to the queue. The worker requests a task. The queue returns one task, and the worker reports completion.",
+            "nodes": [
+              {
+                "id": "producer",
+                "label": "Producer"
+              },
+              {
+                "id": "queue",
+                "label": "Queue"
+              },
+              {
+                "id": "worker",
+                "label": "Worker"
+              }
+            ],
+            "edges": [
+              {
+                "from": "producer",
+                "to": "queue",
+                "label": "Submit task"
+              },
+              {
+                "from": "worker",
+                "to": "queue",
+                "label": "Request task"
+              },
+              {
+                "from": "queue",
+                "to": "worker",
+                "label": "Return task"
+              },
+              {
+                "from": "worker",
+                "to": "queue",
+                "label": "Acknowledge completion"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Draw where things are",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Boxes and arrows show order. When the point is position or overlap, draw the shapes themselves with a `sketch`, and put the panels the reader compares side by side."
+        },
+        {
+          "type": "sketch",
+          "caption": "Both panels use the same view, so the only change the reader sees is the one that matters.",
+          "legend": [
+            {
+              "paint": "frame",
+              "label": "the window being drawn"
+            },
+            {
+              "paint": "primary",
+              "label": "the shape"
+            },
+            {
+              "paint": "primary",
+              "label": "points the work reads",
+              "mark": "dot"
+            }
+          ],
+          "defs": {
+            "window": [
+              {
+                "shape": "rect",
+                "x": 20,
+                "y": 20,
+                "w": 90,
+                "h": 80,
+                "paint": "frame"
+              },
+              {
+                "shape": "text",
+                "x": 24,
+                "y": 14,
+                "text": "window"
+              }
+            ]
+          },
+          "panels": [
+            {
+              "tag": "Before",
+              "tone": "bad",
+              "alt": "The whole shape and all six of its points are read for a small window.",
+              "view": [
+                240,
+                190
+              ],
+              "elements": [
+                {
+                  "shape": "polygon",
+                  "points": [
+                    [
+                      40,
+                      30
+                    ],
+                    [
+                      150,
+                      20
+                    ],
+                    [
+                      210,
+                      70
+                    ],
+                    [
+                      190,
+                      150
+                    ],
+                    [
+                      110,
+                      170
+                    ],
+                    [
+                      30,
+                      120
+                    ]
+                  ],
+                  "paint": "primary"
+                },
+                {
+                  "shape": "dots",
+                  "points": [
+                    [
+                      40,
+                      30
+                    ],
+                    [
+                      150,
+                      20
+                    ],
+                    [
+                      210,
+                      70
+                    ],
+                    [
+                      190,
+                      150
+                    ],
+                    [
+                      110,
+                      170
+                    ],
+                    [
+                      30,
+                      120
+                    ]
+                  ],
+                  "r": 3,
+                  "paint": "primary"
+                },
+                {
+                  "shape": "use",
+                  "ref": "window"
+                }
+              ],
+              "caption": "**All six points are read**, though the window covers one corner."
+            },
+            {
+              "tag": "After",
+              "tone": "good",
+              "alt": "The shape is first cut to the window, so only the part inside it is read.",
+              "view": [
+                240,
+                190
+              ],
+              "elements": [
+                {
+                  "shape": "polygon",
+                  "points": [
+                    [
+                      40,
+                      30
+                    ],
+                    [
+                      150,
+                      20
+                    ],
+                    [
+                      210,
+                      70
+                    ],
+                    [
+                      190,
+                      150
+                    ],
+                    [
+                      110,
+                      170
+                    ],
+                    [
+                      30,
+                      120
+                    ]
+                  ],
+                  "paint": "primary-faint"
+                },
+                {
+                  "shape": "polygon",
+                  "points": [
+                    [
+                      40,
+                      30
+                    ],
+                    [
+                      150,
+                      20
+                    ],
+                    [
+                      210,
+                      70
+                    ],
+                    [
+                      190,
+                      150
+                    ],
+                    [
+                      110,
+                      170
+                    ],
+                    [
+                      30,
+                      120
+                    ]
+                  ],
+                  "paint": "primary-strong",
+                  "clip": [
+                    20,
+                    20,
+                    90,
+                    80
+                  ]
+                },
+                {
+                  "shape": "dots",
+                  "points": [
+                    [
+                      40,
+                      30
+                    ]
+                  ],
+                  "r": 3,
+                  "paint": "primary"
+                },
+                {
+                  "shape": "use",
+                  "ref": "window"
+                }
+              ],
+              "caption": "**Cut once, then work on the piece** inside the window."
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "tag": "Before",
+              "tone": "bad",
+              "code": "items × all points",
+              "text": "Every item pays for the whole shape."
+            },
+            {
+              "tag": "After",
+              "tone": "good",
+              "code": "1 cut + items × points in the window",
+              "text": "The whole shape is read once."
+            }
+          ]
+        },
+        {
+          "type": "chain",
+          "items": [
+            {
+              "title": "Write the JSON",
+              "text": "Compute coordinates with a script."
+            },
+            {
+              "title": "Render",
+              "text": "`explainer page` draws each panel."
+            },
+            {
+              "title": "Look",
+              "text": "Open the page in both themes."
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "text": "These figures illustrate the idea; they are not measurements."
+        }
+      ]
+    },
+    {
+      "title": "Keep the tools close to the skill",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "The renderer is one Rust binary, `explainer`, on `PATH`. The agent reads the format with `explainer schema`, writes a JSON file and runs the binary.",
+          "cite": [
+            1
+          ]
+        },
+        {
+          "type": "table",
+          "caption": "One binary, three commands",
+          "headers": [
+            "Command",
+            "Use it to",
+            "Result"
+          ],
+          "rows": [
+            [
+              "`explainer page`",
+              "Turn structured text into an explanation",
+              "One HTML file"
+            ],
+            [
+              "`explainer diagram`",
+              "Draw one diagram on its own",
+              "An interactive HTML page; `flow-diagram mermaid` writes its Mermaid source"
+            ],
+            [
+              "`explainer check`",
+              "Check structure and local references",
+              "A pass or a **list of issues**"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "shell",
+          "file": "Render and check a page",
+          "text": "out=/tmp/explainer/demo  # scratch space, never the repository\nexplainer page explanation.json --output \"$out/demo.html\"\nexplainer check \"$out/demo.html\""
+        },
+        {
+          "type": "p",
+          "text": "Diagrams are drawn by Mermaid, which the page loads from a pinned CDN address. Select a box to highlight its connections, drag to pan, and use **Edit** to change the source in place. ==Edits stay in the browser== until you copy the source or save the page.",
+          "cite": [
+            2
+          ]
+        },
+        {
+          "type": "diagram",
+          "caption": "A raw `mermaid` block can draw any Mermaid diagram type. Here, the life of one diagram edit.",
+          "data": {
+            "type": "mermaid",
+            "title": "States of a diagram edit",
+            "description": "The diagram starts as drawn. Typing starts an edit. A valid edit redraws the diagram. An invalid edit shows an error and keeps the last drawing. Save page or Copy source keeps the edit; reloading the page drops it.",
+            "source": "stateDiagram-v2\n    direction LR\n    [*] --> Drawn\n    Drawn --> Editing: type in Edit\n    Editing --> Drawn: valid source\n    Editing --> Error: parse error\n    Error --> Editing: keep typing\n    Drawn --> Kept: Save page or Copy source\n    Drawn --> [*]: reload drops the edit"
+          }
+        },
+        {
+          "type": "p",
+          "text": "Every text field is escaped before it reaches the page, so ==markup in a field shows as text== unless it uses the small inline syntax."
+        },
+        {
+          "type": "code",
+          "lang": "rust",
+          "file": "diagram/src/markup.rs",
+          "text": "/// Escape text for HTML content and quoted attributes.\npub fn esc(value: &str) -> String {\n    value.replace('&', \"&amp;\").replace('<', \"&lt;\") // and so on\n}"
+        },
+        {
+          "type": "p",
+          "text": "Everything except Mermaid is embedded; without a connection, each diagram shows its source and its text equivalent. Open the file in a browser, switch between the **narrow** and **wide** layouts, use the walkthrough controls, or print it. The source links require a connection only when you follow them. To revisit the format choice, see [the first section](#section-1)."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "label": "Claude Code: Agent Skills",
+      "url": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "label": "Mermaid: Syntax reference",
+      "url": "https://mermaid.js.org/intro/syntax-reference.html"
+    }
+  ]
+}

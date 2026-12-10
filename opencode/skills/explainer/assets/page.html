@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="$lang" data-theme="dark" data-width="narrow" data-nav="floating">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<script>
+/* Apply saved choices before the page paints. Dark, narrow and a floating
+   contents panel are the defaults. */
+try {
+  var saved = localStorage.getItem('explainer-theme');
+  if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+  var width = localStorage.getItem('explainer-width');
+  if (width === 'wide' || width === 'narrow') document.documentElement.dataset.width = width;
+  var nav = localStorage.getItem('explainer-nav');
+  if (nav === 'pinned' || nav === 'floating') document.documentElement.dataset.nav = nav;
+} catch (error) {}
+</script>
+<title>$title</title>
+<style>$css</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to explanation</a>
+<div class="page">
+<header><div class="header-top"><p class="eyebrow">$eyebrow</p><div class="toggles"><button type="button" class="toggle" data-width-toggle aria-pressed="false" hidden>Wide layout</button><button type="button" class="toggle" data-theme-toggle aria-pressed="false" hidden>Light theme</button></div></div><h1>$title</h1><p class="lead">$summary</p></header>
+<nav class="toc" aria-label="Contents" data-toc>
+<button type="button" class="toc-tab" aria-controls="toc-panel" aria-expanded="false" data-toc-tab><span class="toc-icon" aria-hidden="true"></span>Contents</button>
+<div class="toc-panel" id="toc-panel"><div class="toc-head"><p class="nav-label">Contents</p><button type="button" class="toc-pin" data-toc-pin aria-pressed="false" hidden>Pin</button></div><ol>$nav</ol></div>
+</nav>
+<main id="main">$content$sources</main>
+</div>
+$mermaid<script>$script</script>
+</body>
+</html>
