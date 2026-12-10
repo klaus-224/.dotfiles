@@ -1,12 +1,10 @@
 [plugins]
 nix = "https://github.com/jbadeau/mise-nix.git"
 
+# Repo-only tools. Node, pnpm, Rust and ctx7 come from the global
+# mise/config.toml; do not redefine them here, or this repo drifts from it.
 [tools]
-node = "latest"
-pnpm = "latest"
 lua-language-server = "latest"
-rust = "latest"
 oxfmt = "latest"
 "nix:nixd" = "latest"
-"npm:ctx7" = "latest"
 "github:microsoft/typescript" = "latest"

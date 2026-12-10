@@ -107,6 +107,56 @@ The configuration targets Apple Silicon (`aarch64-darwin`).
   Marksman, Tree-sitter, and ShellCheck.
 - Most tools use explicit versions; Rust tracks `nightly`.
 - Configuration lives in `mise/config.toml`.
+- The repo-root `mise.toml` adds only tools this repo needs (Lua and Nix
+  language servers, oxfmt, TypeScript). Do not redefine global tools there.
+  A repo override of `rust` once replaced nightly with a stable toolchain
+  that had no rust-analyzer, and rust-analyzer failed with
+  `infinite recursion detected`.
+
+#### Upgrade mise tools
+
+Run these from `~`, so a project `mise.toml` does not change the result.
+
+1. List outdated tools:
+
+   ```sh
+   mise outdated
+   ```
+
+2. Preview the upgrade. Warnings about `minimum_release_age` are expected:
+   mise skips releases younger than 24 hours.
+
+   ```sh
+   mise upgrade --dry-run
+   ```
+
+3. Upgrade. mise prunes the old versions after 24 hours.
+
+   ```sh
+   mise upgrade
+   ```
+
+4. Rebuild the shims. This is needed after `cargo install` or `npm -g`
+   installs made outside mise.
+
+   ```sh
+   mise reshim
+   ```
+
+5. Check the setup:
+
+   ```sh
+   mise doctor
+   ```
+
+- Nix installs mise, so `mise self-update` is disabled. Update mise itself
+  with `just update` or `just update-work`.
+- If `mise doctor` reports that another directory comes before the mise
+  shims in `PATH`, run `mise activate` after that `PATH` change in the
+  shell configuration.
+- If rust-analyzer reports `infinite recursion detected`, the active
+  toolchain lacks the `rust-analyzer` component. Check which config sets
+  `rust` with `mise ls --current rust`, then remove that override.
 
 ### Where should a new tool go?
 

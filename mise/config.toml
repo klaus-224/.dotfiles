@@ -13,7 +13,7 @@ MISE_CARGO_HOME = "{{env.HOME}}/.local/share/cargo"
 "cargo:abtop" = "latest"
 "cargo:mandible" = "latest"
 "cargo:leaf-markdown-viewer" = "latest"
-"cargo-binstall" = "latest"      # prebuilt binaries for cargo: tools
+"cargo:cargo-binstall" = "latest"  # prebuilt binaries for cargo: tools; cargo backend because the aqua backend's Sigstore check fails (TLS 1.3-only CDN)
 "cargo:cargo-generate" = "latest"  # new project from a template
 "cargo:cargo-seek" = "latest"      # TUI to search, add and install crates
 
