@@ -17,6 +17,7 @@ devenv.local.yaml
 .direnv
 stars-before-*
 *claude*
+*local*
 
 # third-party binaries
 bin/plannotator
