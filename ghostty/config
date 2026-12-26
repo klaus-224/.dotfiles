@@ -80,7 +80,6 @@ keybind = super+shift+t=text:\x01\x54 # todo-list
 keybind = super+shift+n=text:\x01\x6e # notes
 keybind = super+shift+o=text:\x01\x6f # claude sessions (broken)
 
-# keybind = super+n=text:\x01\x4e # nvim config
-# keybind = super+g=text:\x01\x47 # ghostty config
-# keybind = super+o=text:\x01\x4f # opencode config
+keybind = super+t=unbind
+keybind = super+f=unbind
 
