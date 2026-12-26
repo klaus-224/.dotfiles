@@ -3,15 +3,6 @@ git/.gitconfig.local
 
 node_modules/
 
-.omo/
-
-# Devenv
-.devenv*
-devenv.local.nix
-devenv.local.yaml
-
-# direnv
-.direnv
 stars-before-*
 *claude*
 *local*
