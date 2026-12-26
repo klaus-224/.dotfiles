@@ -67,7 +67,7 @@ return {
   alpha = alpha,
 
   font = {
-    text = "Hack Nerd Font Mono", -- nerd-fonts.hack (nix/darwin/default.nix)
+    text = "Hack Nerd Font Mono", -- Homebrew font-hack-nerd-font
     icons = "Hack Nerd Font Propo",
     gauge = "Menlo",              -- gauge cells (U+258B) in popups
     size = 13.5,

@@ -3,7 +3,7 @@ local home = os.getenv("HOME") or ""
 
 return {
   -- sbar-helper inside its app bundle (macOS grants Location and Calendar
-  -- access to the bundle). Built by `just install-sketchybar-helper`.
+  -- access to the bundle). Built by `mise run install-sketchybar-helper`.
   helper = {
     home .. "/.local/share/sketchybar-helper/SketchyBarHelper.app/Contents/MacOS/sbar-helper",
     home .. "/.local/bin/sbar-helper",

@@ -9,6 +9,7 @@ background = #000000
 custom-shader = shaders/cursor_tail.glsl
 
 font-family = Iosevka Term
+font-family = IosevkaTerm Nerd Font Mono
 font-thicken = true
 font-size = 16
 bold-is-bright = true

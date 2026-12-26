@@ -6,7 +6,7 @@ publish = false
 description = "Data and system access for the SketchyBar island config (Lua UI)."
 
 # One binary; every subcommand prints a single JSON object on stdout.
-# Install with `just install-sketchybar-helper` (wraps it in an app bundle so
+# Install with `mise run install-sketchybar-helper` (wraps it in an app bundle so
 # macOS can grant Location and Calendar access).
 [[bin]]
 name = "sbar-helper"

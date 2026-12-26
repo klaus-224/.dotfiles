@@ -1,7 +1,7 @@
 //! Wi-Fi: current network, addresses, saved networks in range, joining.
 //!
 //! macOS hides SSIDs from programs without Location access. The helper runs
-//! from an app bundle (see the Justfile) so it can hold that permission; the
+//! from an app bundle so it can hold that permission; the
 //! location itself is never read. Without it the SSID falls back to
 //! `ipconfig getsummary` (works after `sudo ipconfig setverbose 1`) or the
 //! last name seen by a scan.

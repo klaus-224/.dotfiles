@@ -5,7 +5,7 @@ edition = "2024"
 publish = false
 
 # Each file in src/bin/ becomes a binary of the same name.
-# Install them into ~/.local/bin with `just install-scripts`.
+# Install them into ~/.local/bin with `mise run install-scripts`.
 
 [dependencies]
 clap = { version = "4", features = ["derive", "env"] }

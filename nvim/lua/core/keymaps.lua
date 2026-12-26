@@ -33,7 +33,13 @@ end, { expr = true })
 vim.keymap.set('n', '<leader>z', '<cmd>e $ZSH_CONFIG | cd $ZSH_CONFIG<cr>')
 vim.keymap.set('n', '<leader>n', '<cmd>e $NVIM_CONFIG | cd $NVIM_CONFIG<cr>')
 vim.keymap.set('n', '<leader>t', '<cmd>e $GHOSTTY_CONFIG | cd $GHOSTTY_CONFIG<cr>')
-vim.keymap.set('n', '<leader>o', '<cmd>e $OPENCODE_CONFIG | cd $OPENCODE_CONFIG<cr>')
+if vim.fn.executable('opencode') == 1 then
+  local opencode_config = (vim.env.XDG_CONFIG_HOME or vim.fn.expand('~/.config')) .. '/opencode'
+  vim.keymap.set('n', '<leader>o', function()
+    vim.cmd.edit(vim.fn.fnameescape(opencode_config))
+    vim.cmd.cd(vim.fn.fnameescape(opencode_config))
+  end)
+end
 
 vim.keymap.set('n', '<leader>A', function()
   vim.cmd('$argadd %')
