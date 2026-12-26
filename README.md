@@ -161,10 +161,36 @@ inspect it and preserve its other entries.
   chosen [Raycast export](raycast/) and [Keychron layout](keychron/) if you use
   them. Install agent tooling separately if needed. Use the in-place migration above if you decide to keep the current Mac installation.
 
+## Upgrade mise tools
+
+The global manifest is `mise/config.toml`. The repo-root `mise.toml`
+contains tasks and inherits the global tools, including the nightly Rust
+toolchain with rust-analyzer. Avoid project overrides that accidentally
+select a different toolchain.
+
+Run these commands from your home directory to use the global manifest.
+
+```sh
+mise outdated
+mise upgrade --dry-run
+mise upgrade
+mise reshim
+mise doctor
+```
+
+The manifest's minimum release age skips releases younger than 24 hours.
+Run `mise reshim` after adding executables outside mise with Cargo or npm.
+Update mise itself with `brew upgrade mise`. If rust-analyzer reports
+`infinite recursion detected`, check the active Rust configuration with
+`mise ls --current rust` and ensure its toolchain has the rust-analyzer component.
+
 ## Helper scripts
 
 - Helpers such as `gbd`, `gwd`, `gmm`, `awv`, and `pjs` are Rust binaries in `scripts/src/bin/`;
   shared process helpers live in `scripts/src/lib.rs`.
+- `gws [query]` picks a worktree of the current repo with fzf and changes to it.
+  The binary prints the path, and the shell function in
+  `zsh/.zshrc.d/gws.zsh` changes the working directory.
 - The agent tools `cwt` and `claude-tmux` live in a separate tools repo. They are
   installed into `~/.local/bin`, so tmux and the shell find them on `PATH`.
 - Add a helper by creating `scripts/src/bin/<name>.rs`. Parse arguments with
