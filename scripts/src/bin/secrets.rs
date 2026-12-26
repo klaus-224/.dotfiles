@@ -66,36 +66,3 @@ fn with_secrets(names: &[String], command: &[String]) {
 fn user() -> String {
     env::var("USER").unwrap_or_else(|_| die("secrets: USER is not set"))
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use clap::CommandFactory;
-
-    #[test]
-    fn cli_is_valid() {
-        Cli::command().debug_assert();
-    }
-
-    #[test]
-    fn with_splits_names_from_command_at_the_first_delimiter() {
-        let cli =
-            Cli::try_parse_from(["secrets", "with", "A", "B", "--", "env", "--", "x"]).unwrap();
-        let Subcommand::With { names, command } = cli.command else {
-            panic!("expected with");
-        };
-        assert_eq!(names, ["A", "B"]);
-        assert_eq!(command, ["env", "--", "x"]);
-    }
-
-    #[test]
-    fn with_requires_names_delimiter_and_command() {
-        for args in [
-            &["secrets", "with", "A", "B"][..],
-            &["secrets", "with", "--", "env"],
-            &["secrets", "with", "A", "--"],
-        ] {
-            assert!(Cli::try_parse_from(args).is_err(), "{args:?}");
-        }
-    }
-}

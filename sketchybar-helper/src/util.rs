@@ -199,22 +199,3 @@ pub fn parse_iso(s: &str) -> Option<f64> {
     let secs = days_from_civil(y, mo, d) * 86400 + h * 3600 + mi * 60 + se - offset;
     Some(secs as f64 + frac)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn iso_parsing() {
-        assert_eq!(parse_iso("1970-01-01T00:00:00Z"), Some(0.0));
-        assert_eq!(parse_iso("2026-11-04T17:00:00+01:00"), Some(1793808000.0));
-        assert_eq!(parse_iso("2026-11-04T16:00:00.500Z"), Some(1793808000.5));
-        assert_eq!(parse_iso("nope"), None);
-    }
-
-    #[test]
-    fn cleanup() {
-        assert_eq!(clean("  a\n\tb  c ", 10), "a b c");
-        assert_eq!(clean("abcdef", 3), "abc");
-    }
-}

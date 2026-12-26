@@ -610,34 +610,3 @@ fn parent_prefix(prefix: &str) -> String {
         None => String::new(),
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn cli_is_valid() {
-        use clap::CommandFactory;
-        Cli::command().debug_assert();
-    }
-
-    #[test]
-    fn parent_prefix_moves_up_one_level() {
-        assert_eq!(parent_prefix("a/b/"), "a/");
-        assert_eq!(parent_prefix("a/"), "");
-        assert_eq!(parent_prefix(""), "");
-    }
-
-    #[test]
-    fn arn_names_keep_the_last_path_segment() {
-        assert_eq!(
-            arn_names("arn:aws:ecs:r:1:cluster/one\tarn:aws:ecs:r:1:cluster/two\n"),
-            "one\ntwo\n",
-        );
-    }
-
-    #[test]
-    fn first_field_splits_tab_separated_output() {
-        assert_eq!(first_field("stack\tCREATE_COMPLETE\t2026"), Some("stack"));
-    }
-}

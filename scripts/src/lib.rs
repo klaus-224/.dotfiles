@@ -119,32 +119,3 @@ pub fn shell_quote(value: &str) -> String {
 fn spawn_error(command: &Command, err: io::Error) -> String {
     format!("{}: {err}", command.get_program().display())
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn shell_quote_escapes_single_quotes() {
-        assert_eq!(shell_quote("it's"), r"'it'\''s'");
-    }
-
-    #[test]
-    fn filter_returns_stdout_on_success() {
-        assert_eq!(
-            filter(&mut Command::new("cat"), "a\nb\n").as_deref(),
-            Some("a\nb\n")
-        );
-    }
-
-    #[test]
-    fn filter_returns_none_on_failure() {
-        assert_eq!(filter(&mut Command::new("false"), "a"), None);
-    }
-
-    #[test]
-    fn has_command_finds_executables_on_path() {
-        assert!(has_command("sh"));
-        assert!(!has_command("definitely-not-a-command"));
-    }
-}

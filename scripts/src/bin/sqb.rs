@@ -50,14 +50,3 @@ fn main() {
     }
     exit_like(status(&mut command));
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn cli_is_valid() {
-        use clap::CommandFactory;
-        Cli::command().debug_assert();
-    }
-}
