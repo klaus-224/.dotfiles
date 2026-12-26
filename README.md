@@ -40,6 +40,51 @@ also a separate installation. Sign into the apps you choose to install.
 Restore your Git identity and signing configuration in
 `~/.dotfiles/git/.gitconfig.local`, which the tracked Git config includes.
 
+## Migrate an existing Nix Mac
+
+You can keep your current macOS installation, apps, account, and personal
+files. Back up your Mac, including the existing Nix configuration, and
+preserve local dotfiles changes before updating the checkout at
+`~/.dotfiles` to the revision containing this script.
+
+From your current terminal, preview the migration, then run it interactively.
+
+```sh
+/bin/bash ~/.dotfiles/scripts/migrate-nix-to-mise.sh --check
+/bin/bash ~/.dotfiles/scripts/migrate-nix-to-mise.sh
+```
+
+The script supports the personal Apple Silicon Mac's nix-darwin, Home Manager,
+nix-homebrew and Determinate Nix Installer setup. It checks config destinations
+and installer availability before requesting confirmation. It then:
+
+1. Runs the installed nix-darwin uninstaller.
+2. Replaces known Home Manager symlinks with direct dotfile links and records
+   their original targets in a private `~/.dotfiles-nix-links.*` directory.
+   GitHub CLI credentials and other unrelated files are left in place.
+3. Removes the Nix-backed Homebrew launcher and library links so the official
+   Homebrew installer can adopt the existing prefix. Installed formulae,
+   casks and their data remain in that prefix.
+4. Runs bootstrap to install the replacement tools and required apps, rebuild
+   helpers, and apply the tracked macOS preferences.
+5. Verifies the main development tools, runs the Determinate Nix uninstaller,
+   and checks the tools again.
+
+Both uninstallers can ask for confirmation and administrator access. If a
+step fails, resolve the reported error and rerun the migration. The Nix store
+is retained until bootstrap and the first tool verification succeed. The
+saved symlinks record the old paths but their targets may no longer exist after
+Nix is removed. Keep a separate backup if you need to restore Nix itself.
+
+Restart the Mac when migration completes, open Ghostty, and check
+`mise doctor` and your usual development tools. Review app permissions and
+relaunch existing applications if needed. Optional apps can still be installed
+with the separate picker.
+
+See the [nix-darwin uninstaller](https://nix-darwin.github.io/nix-darwin/#uninstalling)
+and [Determinate Nix uninstaller](https://docs.determinate.systems/guides/migrating-from-upstream-nix/)
+for the underlying removal procedures.
+
 ## Config links and macOS settings
 
 Use the standalone scripts to preview or apply changes. The config check
@@ -86,8 +131,7 @@ inspect it and preserve its other entries.
   when the backup is ready.
 - After setup, sign in again and grant app permissions as needed. Import your
   chosen [Raycast export](raycast/) and [Keychron layout](keychron/) if you use
-  them. Install agent tooling separately if needed. The bootstrap is for a
-  fresh Mac and leaves live Nix removal to a separate procedure.
+  them. Install agent tooling separately if needed. Use the in-place migration above if you decide to keep the current Mac installation.
 
 ## Helper scripts
 

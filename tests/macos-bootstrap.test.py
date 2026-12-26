@@ -36,19 +36,30 @@ class BootstrapTests(unittest.TestCase):
         }
         # Redirect fixed system paths in the fixture. The real scripts always
         # use the system defaults tool and the native Apple Silicon brew prefix.
-        for name in ("bootstrap", "link-configs", "macos-settings", "install-macos-apps"):
+        for name in ("bootstrap", "link-configs", "macos-settings", "install-macos-apps", "migrate-nix-to-mise"):
             original = (REPO / "scripts" / f"{name}.sh").read_text()
             script = original.replace("/opt/homebrew", str(self.bin.parent))
             script = script.replace('"/Applications/', f'"{self.root}/Applications/')
             for command in ("defaults", "killall", "xcrun", "xcode-select", "curl"):
                 script = script.replace(f"/usr/bin/{command}", f"{self.bin}/{command}")
+            if name == "migrate-nix-to-mise":
+                script = script.replace("/nix/", f"{self.root}/nix/")
+                script = script.replace("/run/current-system", f"{self.root}/run/current-system")
+                script = script.replace("/usr/bin/env -i", "/usr/bin/env")
+                script = script.replace("/bin/zsh -lc", f"{self.bin}/zsh -lc")
+                script = script.replace("/usr/bin:/bin:/usr/sbin:/sbin", f"{self.bin}:/usr/bin:/bin")
             (self.repo / "scripts" / f"{name}.sh").write_text(script)
 
         self.mock("uname", '''case "$1" in -s) echo Darwin ;; -m) echo arm64 ;; esac''')
         self.mock("xcode-select", 'exit 0')
         self.mock("xcrun", 'exit 0')
         self.mock("killall", 'echo "killall $*" >> "$LOG"')
-        self.mock("mise", 'echo "mise $*" >> "$LOG"')
+        self.mock("mise", '''
+            echo "mise $*" >> "$LOG"
+            if [[ "$1" == exec ]]; then
+                test "${FAIL_VERIFY:-0}" = 0
+            fi
+        ''')
         self.mock("git", 'echo "git $*" >> "$LOG"')
         self.mock("lua", '''
             module="${LUA_CPATH%/*}/sketchybar.so"
@@ -186,6 +197,71 @@ else:
         self.assertNotIn("brew install --cask", "\n".join(self.commands()))
         self.run_script("bootstrap")
         self.assertEqual(sum(line.startswith("make ") for line in self.commands()), 1)
+
+    def test_migration_relinks_only_home_manager_destinations(self):
+        config = self.home / ".config"
+        (config / "gh").mkdir(parents=True)
+        generation = Path("/nix/store/fixture-home-manager-files")
+        for relative in (".zshrc", ".gitconfig", ".config/mise", ".config/gh/config.yml",
+                         ".config/borders", ".config/nvim"):
+            (self.home / relative).symlink_to(generation / relative)
+        (config / "gh/hosts.yml").write_text("keep credentials")
+        (self.home / ".zprofile").write_text("local customization")
+        self.run_script("link-configs", "--from-nix", "--check", status=1)
+        self.assertEqual((self.home / ".zshrc").readlink(), generation / ".zshrc")
+        (self.home / ".zprofile").unlink()
+        self.run_script("link-configs", "--from-nix", "--check")
+        self.assertFalse(list(self.home.glob(".dotfiles-nix-links.*")))
+        self.run_script("link-configs", "--from-nix")
+        self.assertEqual((config / "mise/config.toml").resolve(), self.repo / "mise/config.toml")
+        self.assertFalse((config / "mise").is_symlink())
+        self.assertFalse((config / "borders").is_symlink())
+        self.assertEqual((config / "gh/hosts.yml").read_text(), "keep credentials")
+        backups = list(self.home.glob(".dotfiles-nix-links.*"))
+        self.assertEqual(len(backups), 1)
+        self.assertEqual((backups[0] / ".zshrc").readlink(), generation / ".zshrc")
+        self.run_script("link-configs", "--from-nix")
+        self.assertEqual(list(self.home.glob(".dotfiles-nix-links.*")), backups)
+
+    def test_migration_uninstalls_nix_only_after_replacement_succeeds(self):
+        nix = self.root / "nix"
+        (nix / "store").mkdir(parents=True)
+        (nix / "receipt.json").touch()
+        run = self.root / "run"
+        darwin = nix / "store/darwin-system"
+        (darwin / "sw/bin").mkdir(parents=True)
+        run.mkdir()
+        (run / "current-system").symlink_to(darwin)
+        self.mock("darwin-uninstaller", f'echo "darwin uninstall" >> "$LOG"\nrm "{run}/current-system"')
+        shutil.copy2(self.bin / "darwin-uninstaller", darwin / "sw/bin")
+        self.mock("nix-installer", f'echo "nix $*" >> "$LOG"\nrm -r "{nix}"')
+        shutil.copy2(self.bin / "nix-installer", nix)
+        self.mock("sudo", '"$@"')
+        self.mock("zsh", 'echo "zsh login check" >> "$LOG"')
+        (self.bin / "brew").symlink_to(nix / "store/brew")
+        library = self.bin.parent / "Library"
+        library.mkdir()
+        (library / "Homebrew").symlink_to(nix / "store/Homebrew")
+        (self.bin.parent / ".managed_by_nix_darwin").touch()
+        self.run_script("migrate-nix-to-mise", "--check")
+        self.assertEqual(self.commands(), [])
+        self.assertTrue((self.bin / "brew").is_symlink())
+        self.run_script("migrate-nix-to-mise", input_text="n\n", status=1)
+        self.assertEqual(self.commands(), [])
+        self.run_script("migrate-nix-to-mise", input_text="y\n", status=1, FAIL_BUNDLE="1")
+        self.assertIn("darwin uninstall", self.commands())
+        self.assertNotIn("nix uninstall", self.commands())
+        self.assertTrue(nix.exists())
+        self.assertFalse((self.bin / "brew").is_symlink())
+        self.assertFalse((library / "Homebrew").is_symlink())
+        self.run_script("migrate-nix-to-mise", input_text="y\n", status=1, FAIL_VERIFY="1")
+        self.assertNotIn("nix uninstall", self.commands())
+        self.run_script("migrate-nix-to-mise", input_text="y\n")
+        self.assertFalse(nix.exists())
+        self.assertEqual(self.commands().count("darwin uninstall"), 1)
+        self.assertEqual(self.commands().count("nix uninstall"), 1)
+        self.run_script("migrate-nix-to-mise", input_text="y\n")
+        self.assertEqual(self.commands().count("nix uninstall"), 1)
 
     def test_picker_runs_independently_and_reports_failures(self):
         shutil.copy2(self.bin / "brew-template", self.bin / "brew")

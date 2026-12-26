@@ -22,7 +22,7 @@ trap 'printf "Bootstrap failed while %s. Resolve the error above and rerun boots
 
 step='installing Homebrew'
 brew=/opt/homebrew/bin/brew
-if [[ ! -x "$brew" ]]; then
+if [[ ! -x "$brew" ]] || ! "$brew" --version >/dev/null 2>&1; then
     installer="$(mktemp -t dotfiles-homebrew)"
     trap 'rm -f -- "$installer"' EXIT
     /usr/bin/curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh -o "$installer"

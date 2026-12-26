@@ -1,12 +1,15 @@
 #!/bin/bash
 set -euo pipefail
 
-case "${1:-}" in
-    '') check=false ;;
-    --check) check=true ;;
-    *) echo "Usage: ${0##*/} [--check]" >&2; exit 2 ;;
-esac
-[[ $# -le 1 ]] || { echo "Usage: ${0##*/} [--check]" >&2; exit 2; }
+check=false
+from_nix=false
+for argument in "$@"; do
+    case "$argument" in
+        --check) check=true ;;
+        --from-nix) from_nix=true ;;
+        *) echo "Usage: ${0##*/} [--check] [--from-nix]" >&2; exit 2 ;;
+    esac
+done
 
 repo="$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 config="${XDG_CONFIG_HOME:-$HOME/.config}"
@@ -26,6 +29,19 @@ destinations=(
     "$HOME/.zshrc.d" "$HOME/.gitconfig"
 )
 
+# Home Manager created links into a generation's home-manager-files tree.
+# Match the exact managed destination, including dangling generation links.
+home_manager_link() {
+    local destination="$1" relative="${1#"$HOME"/}"
+    [[ -L "$destination" && "$(readlink "$destination")" == /nix/store/*-home-manager-files/"$relative" ]]
+}
+
+old_mise=false
+if "$from_nix" && home_manager_link "$config/mise"; then
+    old_mise=true
+fi
+
+retired_links=()
 check_link() {
     local source="$1" destination="$2" parent="${2%/*}"
     if [[ ! -e "$source" ]]; then
@@ -33,13 +49,23 @@ check_link() {
         return 1
     fi
     while [[ -n "$parent" && "$parent" != "$HOME" ]]; do
+        if "$old_mise" && [[ "$parent" == "$config/mise" ]]; then
+            parent="${parent%/*}"
+            continue
+        fi
         if [[ -L "$parent" || ( -e "$parent" && ! -d "$parent" ) ]]; then
             printf 'Conflicting parent: %s\n' "$parent" >&2
             return 1
         fi
         parent="${parent%/*}"
     done
-    if [[ -L "$destination" && "$(readlink "$destination")" == "$source" ]]; then
+    if "$old_mise" && [[ "$destination" == "$config/mise/config.toml" ]]; then
+        printf 'Replace Home Manager directory link: %s\n' "$config/mise"
+        retired_links+=("$config/mise")
+    elif "$from_nix" && home_manager_link "$destination"; then
+        printf 'Replace Home Manager link: %s\n' "$destination"
+        retired_links+=("$destination")
+    elif [[ -L "$destination" && "$(readlink "$destination")" == "$source" ]]; then
         printf 'Linked: %s\n' "$destination"
     elif [[ -e "$destination" || -L "$destination" ]]; then
         printf 'Conflicting destination: %s\n' "$destination" >&2
@@ -57,8 +83,20 @@ if "$conflicts"; then
     echo 'Resolve the listed conflicts before linking configs.' >&2
     exit 1
 fi
+if "$from_nix" && home_manager_link "$config/borders"; then
+    printf 'Retire Home Manager Borders link: %s\n' "$config/borders"
+    retired_links+=("$config/borders")
+fi
 if "$check"; then
     exit 0
+fi
+if [[ ${#retired_links[@]} -gt 0 ]]; then
+    backup="$(mktemp -d "$HOME/.dotfiles-nix-links.XXXXXXXX")"
+    printf 'Saving old link targets in %s\n' "$backup"
+    for destination in "${retired_links[@]}"; do
+        printf '%s -> %s\n' "$destination" "$(readlink "$destination")" >> "$backup/links.txt"
+        mv -- "$destination" "$backup/${destination##*/}"
+    done
 fi
 for index in "${!sources[@]}"; do
     destination="${destinations[index]}"
