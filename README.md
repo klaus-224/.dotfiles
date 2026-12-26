@@ -83,7 +83,7 @@ inspect it and preserve its other entries.
   when the backup is ready.
 - After setup, sign in again and grant app permissions as needed. Import your
   chosen [Raycast export](raycast/) and [Keychron layout](keychron/) if you use
-  them. Install agent tooling separately if needed. Use the in-place migration above if you decide to keep the current Mac installation.
+  them. Install agent tooling separately if needed.
 
 ## Upgrade mise tools
 
@@ -114,105 +114,7 @@ Update mise itself with `brew upgrade mise` and the system Cargo with
 `infinite recursion detected`, check the active Rust configuration with
 `mise ls --current rust` and ensure its toolchain has the rust-analyzer component.
 
-## Helper scripts
-
-- Helpers such as `gbd`, `gwd`, `gmm`, `awv`, and `pjs` are Rust binaries in `scripts/src/bin/`;
-  shared process helpers live in `scripts/src/lib.rs`.
-- `gws [query]` picks a worktree of the current repo with fzf and changes to it.
-  The binary prints the path, and the shell function in
-  `zsh/.zshrc.d/gws.zsh` changes the working directory.
-- The agent tools `cwt` and `claude-tmux` live in a separate tools repo. They are
-  installed into `~/.local/bin`, so tmux and the shell find them on `PATH`.
-- Add a helper by creating `scripts/src/bin/<name>.rs`. Parse arguments with
-  clap's `#[derive(Parser)]` so `--help` and errors stay consistent; `ctx` is the
-  exception because it forwards every argument to `ctx7`.
-- `mise run install-scripts` compiles them into `~/.local/bin`. Rerun it after
-  changing a helper. `mise run check-scripts` runs rustfmt and Clippy.
-
-## Merging main into a branch
-
-```sh
-gmm             # fetch origin/main, preview with merge-tree, merge if clean
-gmm --resolve   # on conflicts: start the merge and open `git mergetool`
-gmm develop     # merge origin/develop instead
-```
-
-- Refuses on a detached HEAD or with uncommitted tracked changes.
-- The preview uses `git merge-tree --write-tree`, which merges in memory; a
-  conflicting preview lists the files and exits 1 without touching the worktree.
-- The real merge is a plain `git merge`; `prepare-commit-msg` rewrites its
-  subject to `merge: merge remote-tracking branch 'origin/main' into <branch>`.
-- After `--resolve`, finish with `git merge --continue` or `git merge --abort`.
-
-## Claude worktree workflow
-
-Create a task worktree, optionally dispatch Claude into it, then open it in tmux:
-
-```sh
-cwt current feat/auth-refresh                     # from this checkout's HEAD
-cwt main fix/login-timeout "Fix login timeouts"   # from fetched origin/main, plus `claude --bg`
-```
-
-- Worktrees live beside the main checkout: `~/code/app` → `~/code/app-worktrees/<branch>`.
-- `current` starts from committed HEAD; uncommitted changes stay behind.
-- An ignored `.env.local` is copied once as an independent snapshot; later edits
-  do not sync. Install dependencies and adjust ports in the worktree yourself.
-- `ctrl-a + o` (Ghostty `cmd+shift+o`) runs `claude-tmux` in a popup. It lists
-  `claude agents --json --all` background sessions, including finished ones, and
-  opens a new window in the calling session: `nvim .` left, a shell top right,
-  and `claude attach <id>` bottom right. It works over Agent View, but picks from
-  its own list rather than Agent View's highlighted row. If attach fails, for
-  example because the session is open elsewhere, the error stays above a shell.
-
-Review from the task worktree against its integration base: the parent branch
-for `current` tasks (use it as the PR base for stacked work), usually `main` for
-`main` tasks. Ask Claude to review the diff (`/code-review` where installed).
-
-```sh
-git diff main...HEAD
-git status --short
-git diff && git diff --cached
-git diff --check && git diff --cached --check
-```
-
-Merge from the destination checkout without switching it to the task branch:
-`git merge feat/auth-refresh`. Merging brings commits, not uncommitted files; a
-branch checked out in one worktree cannot be checked out in another, and a
-worktree lock only guards removal, not merges.
-
-Clean up once the work is committed and integrated:
-
-1. `claude stop <id>` for the session. `claude rm <id>` deletes it and may also
-   remove its worktree, so run it only after the work is integrated.
-2. Close tmux panes and dev processes still using the worktree.
-3. Run `gwd` (worktrees) or `gbd` (branches) and pick what to delete.
-
-```sh
-gwd                # pick worktrees with fzf (TAB to multi-select); branches stay
-gwd --branch       # also delete each picked worktree's branch
-gwd -b --remote    # ...and the branch on origin
-gbd                # pick local branches, with or without a worktree, and delete them
-gbd --remote       # also delete the picked branches on origin
-```
-
-- Each row is tagged `merged`, `gone` (upstream deleted), `wt`, `dirty`,
-  `locked`, and its pull request from `gh`: `pr#12:open`, `pr#12:merged`,
-  `pr#12:closed`, or `no-pr`. The preview shows recent commits and the
-  worktree's status.
-- The default branch, the main worktree's branch, and the worktree you are in
-  are hidden.
-- A worktree is removed before its branch.
-- It asks before discarding a dirty worktree, before removing a branch with no
-  pull request or an open one, and before deleting a branch not merged into the
-  default branch. Any "no" keeps that entry. It asks once more before running.
-- A merged pull request whose head matches the local branch counts as merged,
-  so squash-merged branches do not trigger the unmerged question.
-- Without `gh`, or outside GitHub, the pull request checks are skipped.
-- Locked worktrees are skipped; `git worktree unlock <path>` only for a stale
-  lock nothing needs.
-
-Worktrees created by `claude --worktree` belong to Claude; `claude rm <id>` removes
-them when it is safe. `cwt` worktrees are yours to remove.
+For a brief list of scripts and CLI helpers, see the [scripts README](scripts/README.md).
 
 ## Window Management
 
@@ -234,16 +136,6 @@ Workspace assignments:
 - Move a window to a workspace: add `shift` to its workspace shortcut.
 - Focus the next monitor: `option-tab`.
 
-- `scripts/aerospace-home.sh` switches to an app's home workspace and opens or
-  focuses the app.
-- Repair a misplaced window with:
-
-```sh
-~/.dotfiles/scripts/aerospace-home.sh --repair 1 com.mitchellh.ghostty
-```
-
-- `scripts/link-configs.sh` links the `aerospace/` and `sketchybar/` configs into
-  `~/.config`.
 - See the [SketchyBar guide](sketchybar/README.md) for its layout, theme and
   data sources.
 - After a change, reload AeroSpace or restart the services:
@@ -315,22 +207,6 @@ from that checkout to apply them.
     - [nektos/act: Run your GitHub Actions locally 🚀](https://github.com/nektos/act)
     - [whyisdifficult/jiratui: A Textual User Interface for interacting with Atlassian Jira from your shell](https://github.com/whyisdifficult/jiratui)
     - [modem-dev/hunk: Review-first terminal diff viewer for agentic coders](https://github.com/modem-dev/hunk)
-
-## CLI Tool Reference
-
-- [book of secret knowledge](https://github.com/trimstray/the-book-of-secret-knowledge)
-- [gh-dash](https://www.gh-dash.dev/getting-started): TUI dashboard for GitHub PRs and issues
-- [age](https://github.com/FiloSottile/age): file encryption/decryption
-- [e1s](https://github.com/keidarcy/e1s): TUI to manage ECS
-- [jsongrep](https://github.com/micahkepe/jsongrep): search JSON, YAML, and TOML
-- [dasel](https://github.com/tomwright/dasel): query and modify JSON, YAML, TOML, and XML
-- [m-cli](https://github.com/rgcr/m-cli): macOS commands
-- [RustScan](https://github.com/bee-san/RustScan): port scanner
-- [zshkit](https://github.com/bkerley/zshkit): example zsh config
-- [diss](https://github.com/yazgoo/diss): dissociates a program from the current terminal
-- [xleak](https://github.com/bgreenwell/xleak): XLSX viewer
-- [csvlens](https://github.com/YS-L/csvlens): CSV viewer
-
 
 ## References
 
