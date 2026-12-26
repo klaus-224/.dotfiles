@@ -76,7 +76,7 @@ All local except the Slack status, which calls the Slack Web API.
   Copilot) show zero.
 - **Pilo**: `sbar-helper agents` reads Claude Code's `~/.claude/sessions/*.json`
   and `${XDG_STATE_HOME:-~/.local/state}/agents/*.json` (written by
-  `opencode/plugins/agent-status`). Any agent can join by writing one file
+  `agent-configs/plugins/agent-status`). Any agent can join by writing one file
   per session, atomically, and removing it when the session ends:
 
   ```json
@@ -141,11 +141,7 @@ All local except the Slack status, which calls the Slack Web API.
 mise run check-sketchybar
 ```
 
-This runs `cargo fmt`, `clippy` and the Rust tests, `luac -p` on every Lua
-file, and `tests/layout.lua`, which loads the whole config against a mocked
-SbarLua with fixture data: layout order, rendered values, every menu opening
-and closing, the notch layout, and a display disconnect. It does not check
-native rendering, permissions or the installed SbarLua module.
+This checks Rust formatting, runs Clippy, and checks Lua syntax with `luac -p`.
 
 Inspect a live item with `sketchybar --query <name>`; startup errors are in
 `/opt/homebrew/var/log/sketchybar/sketchybar.err.log`.

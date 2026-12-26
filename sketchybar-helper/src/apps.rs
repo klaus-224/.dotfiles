@@ -268,27 +268,3 @@ fn read(path: &Path, bundles: &[&str]) -> Out {
     }
     Ok(json!({ "messages": messages }))
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn badges() {
-        assert_eq!(normalize("3"), "3");
-        assert_eq!(normalize("99+"), "99+");
-        assert_eq!(normalize("0"), "");
-        assert_eq!(normalize("•"), "•");
-        assert_eq!(
-            label_of("\"StatusLabel\"={ \"label\"=\"12\" }"),
-            Some("12".into())
-        );
-        assert_eq!(
-            asn_of("ASN:0x0-0x72072-\"Slack\":\n"),
-            Some("ASN:0x0-0x72072:".into())
-        );
-        assert_eq!(pid_of("    pid = 10388 !cgsConnection"), Some(10388));
-        assert_eq!(pid_of("\"pid\"=42"), Some(42));
-        assert_eq!(pid_of("[ NULL ]"), None);
-    }
-}

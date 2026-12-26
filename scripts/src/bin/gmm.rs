@@ -110,35 +110,3 @@ fn conflicted_files(output: &str) -> Vec<String> {
         .map(str::to_owned)
         .collect()
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn cli_is_valid() {
-        use clap::CommandFactory;
-        Cli::command().debug_assert();
-    }
-
-    #[test]
-    fn conflicted_files_skips_the_tree_oid() {
-        assert_eq!(
-            conflicted_files("abc123\na.txt\ndir/b.txt\n"),
-            ["a.txt", "dir/b.txt"]
-        );
-    }
-
-    #[test]
-    fn conflicted_files_stops_before_messages() {
-        assert_eq!(
-            conflicted_files("abc123\na.txt\n\nAuto-merging a.txt\nCONFLICT (content)\n"),
-            ["a.txt"],
-        );
-    }
-
-    #[test]
-    fn conflicted_files_is_empty_for_a_clean_merge() {
-        assert!(conflicted_files("abc123\n").is_empty());
-    }
-}

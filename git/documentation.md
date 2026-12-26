@@ -88,14 +88,6 @@ chaining first, verify both policies run, and only then remove the global settin
 in a separate reviewed change. Do not use an empty hooks directory as a migration
 shortcut. This audit does not modify installed Git configuration.
 
-Regression checks run hooks directly with synthetic stdin/message files and
-mocked external commands. They never initialize repositories, create commits,
-stage files, push, or write Git configuration:
-
-```sh
-node --test tests/git-terminal.test.mjs
-```
-
 ## nvim diff
 - `git difftool` for a file-level diff;
 - `git difftool -d main...HEAD` for a branch review;

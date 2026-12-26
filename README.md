@@ -129,9 +129,6 @@ mise run macos-settings
 mise tasks
 ```
 
-Run `python3 tests/macos-bootstrap.test.py` from the checkout to exercise the
-setup scripts with mocked system commands and a temporary home.
-
 Edit `scripts/macos-settings.sh` to change the tracked values. It manages Dock
 auto-hide, Spaces ordering, recent Dock apps, Finder file extensions, dark
 appearance, keyboard repeat, natural scrolling, and built-in trackpad
@@ -203,7 +200,7 @@ Update mise itself with `brew upgrade mise` and the system Cargo with
   clap's `#[derive(Parser)]` so `--help` and errors stay consistent; `ctx` is the
   exception because it forwards every argument to `ctx7`.
 - `mise run install-scripts` compiles them into `~/.local/bin`. Rerun it after
-  changing a helper. `mise run check-scripts` runs rustfmt, Clippy, and the tests.
+  changing a helper. `mise run check-scripts` runs rustfmt and Clippy.
 
 ## Merging main into a branch
 
@@ -354,8 +351,7 @@ brew services restart sketchybar
 
 ## Optional agent setup
 
-The [OpenCode configuration and profile installer](opencode/README.md) are
-available for separate setup and eventual extraction. Install your agent tools
+The OpenCode configuration lives in [agent-configs](https://github.com/klaus-224/agent-configs). Install your agent tools
 before using the matching tmux shortcuts.
 
 ## TODO

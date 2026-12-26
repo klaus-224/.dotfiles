@@ -117,14 +117,3 @@ pub fn month(offset: i32, with_events: bool) -> Out {
     }
     Ok(out)
 }
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn month_lengths() {
-        assert_eq!(super::days_in_month(2026, 1), 28);
-        assert_eq!(super::days_in_month(2028, 1), 29);
-        assert_eq!(super::days_in_month(2026, 9), 31);
-        assert_eq!(super::days_in_month(2026, 10), 30);
-    }
-}

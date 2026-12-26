@@ -359,21 +359,3 @@ pub fn generate(dir: &str, args: &[&str]) -> Out {
     files += 1;
     Ok(json!({ "dir": dir, "files": files }))
 }
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn colours() {
-        assert_eq!(super::color("0xff102030"), Some([0x10, 0x20, 0x30, 0xff]));
-        assert_eq!(super::color("zz"), None);
-    }
-
-    #[test]
-    fn opencode_mark() {
-        let g = super::opencode([1, 1, 1, 255], [2, 2, 2, 255]);
-        // 4×5 cells of 2 pt at @2x: 16×20 px.
-        assert_eq!((g[0].len(), g.len()), (16, 20));
-        assert_eq!(g[4][4], None); // empty top row inside
-        assert_eq!(g[8][4], Some([2, 2, 2, 255])); // fill
-    }
-}

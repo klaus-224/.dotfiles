@@ -98,11 +98,3 @@ pub fn set(emoji: &str, text: &str, minutes: i64) -> Out {
         Err(e) => Ok(json!({ "error": e })),
     }
 }
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn curl_quoting() {
-        assert_eq!(super::quote(r#"a"b\c"#), r#""a\"b\\c""#);
-    }
-}

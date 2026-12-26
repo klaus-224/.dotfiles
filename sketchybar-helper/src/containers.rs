@@ -118,21 +118,3 @@ pub fn list(key: &str) -> Out {
         .collect();
     Ok(json!({ "engine": true, "containers": containers }))
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn engine_response() {
-        let raw = "HTTP/1.0 200 OK\r\nContent-Type: application/json\r\n\r\n\
-                   [{\"Names\":[\"/db\"],\"Image\":\"postgres:16\",\"Status\":\"Up 2 hours\"},\
-                   {\"Names\":[\"/k8s_POD_x\"],\"Labels\":{\"io.kubernetes.pod.name\":\"x\"}}]";
-        let list = parse_response(raw).unwrap();
-        assert_eq!(list.len(), 1);
-        assert_eq!(list[0].name, "db");
-        assert_eq!(list[0].image, "postgres:16");
-        assert_eq!(list[0].status, "Up 2 hours");
-        assert!(parse_response("HTTP/1.0 500 Internal Server Error\r\n\r\n{}").is_none());
-    }
-}

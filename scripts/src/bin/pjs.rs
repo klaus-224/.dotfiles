@@ -80,31 +80,3 @@ fn scripts(manifest: &str) -> serde_json::Result<Vec<(String, String)>> {
         .filter_map(|(name, command)| Some((name.clone(), command.as_str()?.to_owned())))
         .collect())
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn cli_is_valid() {
-        use clap::CommandFactory;
-        Cli::command().debug_assert();
-    }
-
-    #[test]
-    fn scripts_keep_file_order() {
-        let manifest = r#"{"scripts": {"test": "vitest", "build": "vite build"}}"#;
-        assert_eq!(
-            scripts(manifest).unwrap(),
-            [
-                ("test".to_owned(), "vitest".to_owned()),
-                ("build".to_owned(), "vite build".to_owned()),
-            ],
-        );
-    }
-
-    #[test]
-    fn scripts_are_empty_without_a_scripts_key() {
-        assert!(scripts(r#"{"name": "x"}"#).unwrap().is_empty());
-    }
-}

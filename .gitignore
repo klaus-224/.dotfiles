@@ -1,9 +1,6 @@
 zsh/.zshrc.d/local.zsh
 git/.gitconfig.local
 
-# playwright-docs
-opencode/skills/playwright-docs/references/*
-
 node_modules/
 
 .omo/

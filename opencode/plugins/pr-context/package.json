@@ -1,6 +1,0 @@
-{
-  "name": "dotfiles-opencode-pr-context",
-  "private": true,
-  "type": "module",
-  "exports": "./index.ts"
-}
