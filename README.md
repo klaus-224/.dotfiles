@@ -47,34 +47,62 @@ files. Back up your Mac, including the existing Nix configuration, and
 preserve local dotfiles changes before updating the checkout at
 `~/.dotfiles` to the revision containing this script.
 
-From your current terminal, preview the migration, then run it interactively.
+Open a standalone terminal outside tmux. On an existing Mac the migration
+runs in two phases, so a failed replacement install leaves nix-darwin and Nix
+available. Keep both phases on the same updated dotfiles revision.
 
 ```sh
+# Read-only preview (also works from a separate checkout)
 /bin/bash ~/.dotfiles/scripts/migrate-nix-to-mise.sh --check
+
+# Prepare the replacement environment, keeping Nix installed
 /bin/bash ~/.dotfiles/scripts/migrate-nix-to-mise.sh
 ```
 
 The script supports the personal Apple Silicon Mac's nix-darwin, Home Manager,
-nix-homebrew and Determinate Nix Installer setup. It checks config destinations
-and installer availability before requesting confirmation. It then:
+nix-homebrew and Determinate Nix Installer setup. Preparation:
 
-1. Runs the installed nix-darwin uninstaller.
+1. Checks config destinations, the existing Homebrew prefix, and uninstaller
+   availability before requesting confirmation.
 2. Replaces known Home Manager symlinks with direct dotfile links and records
    their original targets in a private `~/.dotfiles-nix-links.*` directory.
-   GitHub CLI credentials and other unrelated files are left in place.
-3. Removes the Nix-backed Homebrew launcher and library links so the official
-   Homebrew installer can adopt the existing prefix. Installed formulae,
-   casks and their data remain in that prefix.
-4. Runs bootstrap to install the replacement tools and required apps, rebuild
-   helpers, and apply the tracked macOS preferences.
-5. Verifies the main development tools, runs the Determinate Nix uninstaller,
-   and checks the tools again.
+   GitHub CLI credentials and other unrelated files are preserved.
+3. Backs up the Nix-backed Homebrew launcher and library links, old mise
+   shims, and the obsolete nixd installation in a private
+   `~/.dotfiles-nix-tooling.*` directory. The official Homebrew installer
+   adopts the existing prefix without uninstalling its packages and casks.
+4. Installs the replacement tools and required apps, rebuilds helpers,
+   regenerates mise shims, and checks executable and library paths and
+   versions while Nix is still available.
 
-Both uninstallers can ask for confirmation and administrator access. If a
-step fails, resolve the reported error and rerun the migration. The Nix store
-is retained until bootstrap and the first tool verification succeed. The
-saved symlinks record the old paths but their targets may no longer exist after
-Nix is removed. Keep a separate backup if you need to restore Nix itself.
+If preparation fails, resolve the error and rerun it. Keep the backup
+directories and avoid rebooting or running `darwin-rebuild switch` between
+the phases. The old Nix configuration can otherwise reapply its package
+cleanup policy.
+Use the new mise executable explicitly to test tools during the transition.
+
+```sh
+/opt/homebrew/bin/mise exec -- tmux -V
+/opt/homebrew/bin/mise exec -- nvim --version
+/opt/homebrew/bin/mise exec -- gh --version
+```
+
+Once preparation completes, test your usual tools, confirm your off-machine
+backup, and close Nix-dependent terminal sessions. Then run the removal phase
+from a standalone terminal.
+
+```sh
+/bin/bash ~/.dotfiles/scripts/migrate-nix-to-mise.sh --remove-nix
+```
+
+Removal requires a completed preparation for the current bootstrap revision
+and rechecks the native tools before running the installed nix-darwin
+uninstaller. It verifies the tools again before running the Determinate Nix
+uninstaller, then checks the new shell, applies tracked macOS preferences,
+and starts SketchyBar. Both uninstallers may ask for confirmation and
+administrator access. If either fails, inspect its output and rerun the
+removal phase. Keep a separate backup if you need to restore Nix itself,
+as saved symlinks become dangling once the Nix store is removed.
 
 Restart the Mac when migration completes, open Ghostty, and check
 `mise doctor` and your usual development tools. Review app permissions and

@@ -1,6 +1,13 @@
 #!/bin/bash
 set -Eeuo pipefail
 
+case "${1:-}" in
+    '') prepare=false ;;
+    --prepare) prepare=true ;;
+    *) echo "Usage: ${0##*/} [--prepare]" >&2; exit 2 ;;
+esac
+[[ $# -le 1 ]] || exit 2
+
 if [[ "$(uname -s)" != Darwin || "$(uname -m)" != arm64 || "$EUID" == 0 ]]; then
     echo 'Run bootstrap as your macOS user in a native Apple Silicon terminal.' >&2
     exit 1
@@ -73,6 +80,11 @@ if ! check_module "$module_dir" 2>/dev/null; then
     trap - EXIT
 fi
 check_module "$module_dir"
+
+if "$prepare"; then
+    printf '\nReplacement packages and helpers installed.\n'
+    exit 0
+fi
 
 step='applying macOS preferences'
 /bin/bash scripts/macos-settings.sh

@@ -36,8 +36,20 @@ home_manager_link() {
     [[ -L "$destination" && "$(readlink "$destination")" == /nix/store/*-home-manager-files/"$relative" ]]
 }
 
+# A Home Manager generation can contain generated files as well as links into
+# dotfiles. Only retire the latter (or an already-dangling generation link).
+validate_managed_source() {
+    local destination="$1" expected="$HOME/.dotfiles/$2"
+    if [[ -e "$destination" && "$(readlink -f "$destination")" != "$(readlink -f "$expected")" ]]; then
+        printf 'Home Manager link does not resolve to the expected dotfiles source: %s\n' "$destination" >&2
+        printf 'Back up its contents and resolve the conflict before migrating.\n' >&2
+        return 1
+    fi
+}
+
 old_mise=false
 if "$from_nix" && home_manager_link "$config/mise"; then
+    validate_managed_source "$config/mise" mise
     old_mise=true
 fi
 
@@ -63,6 +75,7 @@ check_link() {
         printf 'Replace Home Manager directory link: %s\n' "$config/mise"
         retired_links+=("$config/mise")
     elif "$from_nix" && home_manager_link "$destination"; then
+        validate_managed_source "$destination" "${source#"$repo"/}" || return 1
         printf 'Replace Home Manager link: %s\n' "$destination"
         retired_links+=("$destination")
     elif [[ -L "$destination" && "$(readlink "$destination")" == "$source" ]]; then
@@ -84,6 +97,7 @@ if "$conflicts"; then
     exit 1
 fi
 if "$from_nix" && home_manager_link "$config/borders"; then
+    validate_managed_source "$config/borders" borders
     printf 'Retire Home Manager Borders link: %s\n' "$config/borders"
     retired_links+=("$config/borders")
 fi
