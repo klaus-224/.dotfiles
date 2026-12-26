@@ -76,7 +76,7 @@ All local except the Slack status, which calls the Slack Web API.
   Copilot) show zero.
 - **Pilo**: `sbar-helper agents` reads Claude Code's `~/.claude/sessions/*.json`
   and `${XDG_STATE_HOME:-~/.local/state}/agents/*.json` (written by
-  `agent-configs/opencode/plugins/agent-status`). Any agent can join by writing one file
+  `agent-configs/plugins/agent-status`). Any agent can join by writing one file
   per session, atomically, and removing it when the session ends:
 
   ```json
