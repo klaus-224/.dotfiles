@@ -3,7 +3,7 @@
 //! Sources (records whose `pid` is gone are dropped):
 //! - Claude Code's per-process files in `~/.claude/sessions/*.json`.
 //! - The generic `${XDG_STATE_HOME:-~/.local/state}/agents/*.json` protocol,
-//!   written by `agent-configs/plugins/agent-status` and anything else:
+//!   written by `agent-configs/opencode/plugins/agent-status` and anything else:
 //!   `{"agent", "id", "pid", "name", "status": "busy"|"idle"|"waiting"}`.
 
 use crate::util::{self, Out};

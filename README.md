@@ -40,79 +40,6 @@ also a separate installation. Sign into the apps you choose to install.
 Restore your Git identity and signing configuration in
 `~/.dotfiles/git/.gitconfig.local`, which the tracked Git config includes.
 
-## Migrate an existing Nix Mac
-
-You can keep your current macOS installation, apps, account, and personal
-files. Back up your Mac, including the existing Nix configuration, and
-preserve local dotfiles changes before updating the checkout at
-`~/.dotfiles` to the revision containing this script.
-
-Open a standalone terminal outside tmux. On an existing Mac the migration
-runs in two phases, so a failed replacement install leaves nix-darwin and Nix
-available. Keep both phases on the same updated dotfiles revision.
-
-```sh
-# Read-only preview (also works from a separate checkout)
-/bin/bash ~/.dotfiles/scripts/migrate-nix-to-mise.sh --check
-
-# Prepare the replacement environment, keeping Nix installed
-/bin/bash ~/.dotfiles/scripts/migrate-nix-to-mise.sh
-```
-
-The script supports the personal Apple Silicon Mac's nix-darwin, Home Manager,
-nix-homebrew and Determinate Nix Installer setup. Preparation:
-
-1. Checks config destinations, the existing Homebrew prefix, and uninstaller
-   availability before requesting confirmation.
-2. Replaces known Home Manager symlinks with direct dotfile links and records
-   their original targets in a private `~/.dotfiles-nix-links.*` directory.
-   GitHub CLI credentials and other unrelated files are preserved.
-3. Backs up the Nix-backed Homebrew launcher and library links, old mise
-   shims, and the obsolete nixd installation in a private
-   `~/.dotfiles-nix-tooling.*` directory. The official Homebrew installer
-   adopts the existing prefix without uninstalling its packages and casks.
-4. Installs the replacement tools and required apps, rebuilds helpers,
-   regenerates mise shims, and checks executable and library paths and
-   versions while Nix is still available.
-
-If preparation fails, resolve the error and rerun it. Keep the backup
-directories and avoid rebooting or running `darwin-rebuild switch` between
-the phases. The old Nix configuration can otherwise reapply its package
-cleanup policy.
-Use the new mise executable explicitly to test tools during the transition.
-
-```sh
-/opt/homebrew/bin/mise exec -- tmux -V
-/opt/homebrew/bin/mise exec -- nvim --version
-/opt/homebrew/bin/mise exec -- gh --version
-```
-
-Once preparation completes, test your usual tools, confirm your off-machine
-backup, and close Nix-dependent terminal sessions. Then run the removal phase
-from a standalone terminal.
-
-```sh
-/bin/bash ~/.dotfiles/scripts/migrate-nix-to-mise.sh --remove-nix
-```
-
-Removal requires a completed preparation for the current bootstrap revision
-and rechecks the native tools before running the installed nix-darwin
-uninstaller. It verifies the tools again before running the Determinate Nix
-uninstaller, then checks the new shell, applies tracked macOS preferences,
-and starts SketchyBar. Both uninstallers may ask for confirmation and
-administrator access. If either fails, inspect its output and rerun the
-removal phase. Keep a separate backup if you need to restore Nix itself,
-as saved symlinks become dangling once the Nix store is removed.
-
-Restart the Mac when migration completes, open Ghostty, and check
-`mise doctor` and your usual development tools. Review app permissions and
-relaunch existing applications if needed. Optional apps can still be installed
-with the separate picker.
-
-See the [nix-darwin uninstaller](https://nix-darwin.github.io/nix-darwin/#uninstalling)
-and [Determinate Nix uninstaller](https://docs.determinate.systems/guides/migrating-from-upstream-nix/)
-for the underlying removal procedures.
-
 ## Config links and macOS settings
 
 Use the standalone scripts to preview or apply changes. The config check
@@ -349,10 +276,12 @@ brew services restart sketchybar
 - `ctrl-a + r`: reload tmux
 - `ctrl-a + o`: open a Claude background session in a new window (`claude-tmux`)
 
-## Optional agent setup
+## Agent tools
 
-The OpenCode configuration lives in [agent-configs](https://github.com/klaus-224/agent-configs). Install your agent tools
-before using the matching tmux shortcuts.
+Global mise installs the Codex and OpenCode CLIs. Run `mise install codex opencode`
+after linking the mise configuration. Both tools get their settings from
+[agent-configs](https://github.com/klaus-224/agent-configs). Run `uv run setup.py`
+from that checkout to apply them.
 
 ## TODO
 - [ ] [solid-craft](https://github.com/tangency-labs/solidcraft)
