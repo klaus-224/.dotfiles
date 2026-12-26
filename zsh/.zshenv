@@ -24,4 +24,9 @@ if [[ -r /opt/homebrew/etc/ca-certificates/cert.pem ]]; then
   export CURL_CA_BUNDLE="${CURL_CA_BUNDLE:-$SSL_CERT_FILE}"
 fi
 path=("$HOME/.local/bin" "${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/shims" "${path[@]}")
+# Preserve existing Cargo and Rustup data. Homebrew supplies the default Cargo;
+# mise can select a different Rust toolchain inside individual projects.
+export CARGO_HOME="${CARGO_HOME:-$HOME/.local/share/cargo}"
+export RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.local/share/rustup}"
+path+=("$CARGO_HOME/bin")
 export PATH

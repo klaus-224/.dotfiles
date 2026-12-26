@@ -144,7 +144,7 @@ trap 'rmdir -- "$lock"' EXIT
 verify_tools() {
     local tool resolved
     /bin/bash scripts/link-configs.sh --check
-    for tool in "$prefix/bin/brew" "$prefix/bin/mise"; do
+    for tool in "$prefix/bin/brew" "$prefix/bin/mise" "$prefix/bin/cargo"; do
         resolved="$(readlink -f "$tool")"
         [[ -x "$tool" && "$resolved" == "$prefix/"* ]] || {
             printf 'Replacement executable is unavailable: %s\n' "$tool" >&2
@@ -312,9 +312,11 @@ verify_tools
                 print -u2 "Still on Nix PATH: $entry"; exit 1 ;;
         esac
     done
-    for tool in mise nvim tmux gh rg; do
+    for tool in mise nvim tmux gh rg cargo; do
         command -v "$tool" || exit 1
     done
+    cd "$HOME"
+    cargo --version || exit 1
 '
 step='applying preferences and starting SketchyBar'
 /bin/bash scripts/macos-settings.sh

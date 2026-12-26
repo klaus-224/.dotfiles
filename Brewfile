@@ -6,6 +6,8 @@ brew "make"
 brew "pkgconf"
 brew "tree"
 brew "lua"
+# Cargo and its compiler are available without a global mise Rust version.
+brew "rust"
 brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
 brew "zsh-completions"

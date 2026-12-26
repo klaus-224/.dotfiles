@@ -45,6 +45,12 @@ step='installing required Homebrew packages'
 step='linking configs'
 /bin/bash scripts/link-configs.sh
 
+step='checking Homebrew Cargo'
+/opt/homebrew/bin/cargo --version
+/opt/homebrew/bin/rustc --version
+export CARGO_HOME="${CARGO_HOME:-$HOME/.local/share/cargo}"
+export RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.local/share/rustup}"
+
 step='installing mise tools'
 export PATH="/opt/homebrew/opt/curl/bin:$PATH"
 if [[ -r /opt/homebrew/etc/ca-certificates/cert.pem ]]; then
@@ -52,14 +58,6 @@ if [[ -r /opt/homebrew/etc/ca-certificates/cert.pem ]]; then
     export CURL_CA_BUNDLE="$SSL_CERT_FILE"
 fi
 mise trust "$repo/mise.toml"
-
-step='installing prebuilt cargo-binstall'
-mise install github:cargo-bins/cargo-binstall
-binstall_dir="$(mise where github:cargo-bins/cargo-binstall)"
-"$binstall_dir/cargo-binstall" -V
-export PATH="$binstall_dir:$PATH"
-
-step='installing mise tools'
 mise install
 
 step='building local Rust helpers'

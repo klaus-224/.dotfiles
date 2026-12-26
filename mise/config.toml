@@ -1,6 +1,6 @@
 [env]
-MISE_RUSTUP_HOME = "{{env.HOME}}/.local/share/rustup"
-MISE_CARGO_HOME = "{{env.HOME}}/.local/share/cargo"
+RUSTUP_HOME = "{{env.HOME}}/.local/share/rustup"
+CARGO_HOME = "{{env.HOME}}/.local/share/cargo"
 
 [tools]
 # Standalone CLI tools
@@ -26,8 +26,6 @@ tmux = "latest"
 "cargo:ghgrab" = "latest"
 "cargo:rainfrog" = "latest"
 "cargo:mandible" = "latest"
-# Install the published binary before compiling other Cargo tools.
-"github:cargo-bins/cargo-binstall" = { version = "latest", version_prefix = "v", asset_pattern = "cargo-binstall-aarch64-apple-darwin.zip" }
 "cargo:cargo-generate" = "latest"  # new project from a template
 "cargo:cargo-seek" = "latest"      # TUI to search, add and install crates
 
@@ -50,12 +48,13 @@ tombi = "1.5.5"
 marksman = "2026-02-08"
 tree-sitter = "0.27.0"
 shellcheck = "0.11.0"
-rust = { version = "nightly", profile = "minimal", components = "rust-analyzer,rust-src,clippy,rustfmt" }
 acli = "1.3.39-stable"
 gitleaks = "8.30.1"
 
 [settings]
 jobs = 10
+# Use mise's built-in prebuilt Cargo installer when available.
+cargo.binstall_native = true
 auto_install = true
 not_found_auto_install = true
 pin = true

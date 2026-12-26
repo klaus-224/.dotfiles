@@ -164,9 +164,14 @@ inspect it and preserve its other entries.
 ## Upgrade mise tools
 
 The global manifest is `mise/config.toml`. The repo-root `mise.toml`
-contains tasks and inherits the global tools, including the nightly Rust
-toolchain with rust-analyzer. Avoid project overrides that accidentally
-select a different toolchain.
+contains tasks and inherits the global tools. Homebrew provides Cargo and
+its compiler for global CLI installs and the dotfiles Rust helpers. There is
+no global mise Rust pin or standalone cargo-binstall dependency. Mise can
+download published Cargo CLI binaries itself when available.
+
+For a project that needs a specific Rust compiler or rust-analyzer, configure
+Rust in that project's mise manifest (for example, `mise use rust@stable`).
+The shell and mise retain the existing Cargo and Rustup data directories.
 
 Run these commands from your home directory to use the global manifest.
 
@@ -180,7 +185,8 @@ mise doctor
 
 The manifest's minimum release age skips releases younger than 24 hours.
 Run `mise reshim` after adding executables outside mise with Cargo or npm.
-Update mise itself with `brew upgrade mise`. If rust-analyzer reports
+Update mise itself with `brew upgrade mise` and the system Cargo with
+`brew upgrade rust`. If rust-analyzer reports
 `infinite recursion detected`, check the active Rust configuration with
 `mise ls --current rust` and ensure its toolchain has the rust-analyzer component.
 
