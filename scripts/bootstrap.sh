@@ -52,6 +52,14 @@ if [[ -r /opt/homebrew/etc/ca-certificates/cert.pem ]]; then
     export CURL_CA_BUNDLE="$SSL_CERT_FILE"
 fi
 mise trust "$repo/mise.toml"
+
+step='installing prebuilt cargo-binstall'
+mise install github:cargo-bins/cargo-binstall
+binstall_dir="$(mise where github:cargo-bins/cargo-binstall)"
+"$binstall_dir/cargo-binstall" -V
+export PATH="$binstall_dir:$PATH"
+
+step='installing mise tools'
 mise install
 
 step='building local Rust helpers'

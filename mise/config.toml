@@ -26,7 +26,8 @@ tmux = "latest"
 "cargo:ghgrab" = "latest"
 "cargo:rainfrog" = "latest"
 "cargo:mandible" = "latest"
-"cargo:cargo-binstall" = "latest"  # prebuilt binaries for cargo: tools; avoid the aqua backend Sigstore TLS failure
+# Install the published binary before compiling other Cargo tools.
+"github:cargo-bins/cargo-binstall" = { version = "latest", version_prefix = "v", asset_pattern = "cargo-binstall-aarch64-apple-darwin.zip" }
 "cargo:cargo-generate" = "latest"  # new project from a template
 "cargo:cargo-seek" = "latest"      # TUI to search, add and install crates
 

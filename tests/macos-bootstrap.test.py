@@ -57,7 +57,11 @@ class BootstrapTests(unittest.TestCase):
         self.mock("killall", 'echo "killall $*" >> "$LOG"')
         self.mock("mise", '''
             echo "mise $*" >> "$LOG"
-            if [[ "$1" == exec ]]; then
+            if [[ "$1" == install && "${2:-}" == github:cargo-bins/cargo-binstall ]]; then
+                test "${FAIL_BINSTALL:-0}" = 0
+            elif [[ "$1" == where && "$2" == github:cargo-bins/cargo-binstall ]]; then
+                echo "$MOCK_BIN"
+            elif [[ "$1" == exec ]]; then
                 test "${FAIL_VERIFY:-0}" = 0 || exit 1
                 shift 2
                 "$@"
@@ -69,6 +73,7 @@ class BootstrapTests(unittest.TestCase):
                 done
             fi
         ''')
+        self.mock("cargo-binstall", 'test "$1" = -V')
         self.mock("git", 'echo "git $*" >> "$LOG"')
         self.mock("lua", '''
             module="${LUA_CPATH%/*}/sketchybar.so"
@@ -232,6 +237,16 @@ else:
         self.assertEqual((backups[0] / ".zshrc").readlink(), generation / ".zshrc")
         self.run_script("link-configs", "--from-nix")
         self.assertEqual(list(self.home.glob(".dotfiles-nix-links.*")), backups)
+
+    def test_bootstrap_installs_binstall_before_cargo_tools(self):
+        output = self.run_script("bootstrap", status=1, FAIL_BINSTALL="1")
+        self.assertIn("Bootstrap failed while installing prebuilt cargo-binstall", output)
+        self.assertNotIn("mise install", self.commands())
+        self.run_script("bootstrap")
+        commands = self.commands()
+        self.assertLess(commands.index("mise install github:cargo-bins/cargo-binstall"),
+                        commands.index("mise install"))
+        self.assertIn("mise where github:cargo-bins/cargo-binstall", commands)
 
     def test_migration_rejects_generated_home_manager_files(self):
         store = self.root / "store"
